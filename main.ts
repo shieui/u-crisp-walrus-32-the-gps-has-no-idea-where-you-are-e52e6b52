@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // A single line of dialogue in the voice of a GPS unit speaking to a
 // driver who is completely lost. Deterministic: the same line every run.
@@ -17,5 +17,14 @@ if (
   process.exit(1);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", joke, "utf8");
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(`${outputDir}/entry.txt`, joke, "utf8");
+
+// Read-back verification: the written file must match the joke exactly.
+const written = readFileSync(`${outputDir}/entry.txt`, "utf8");
+if (written !== joke) {
+  console.error("entry.txt read-back does not match the joke");
+  process.exit(1);
+}
+console.log(`wrote ${outputDir}/entry.txt (${joke.length} characters)`);
